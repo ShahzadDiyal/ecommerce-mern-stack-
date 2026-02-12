@@ -8,7 +8,7 @@ import Cart from "../pages/Cart";
 import Checkout from "../pages/Checkout";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
-import PrivateRoute from "./PrivateRoute";
+// import PrivateRoute from "./PrivateRoute";
 import AdminRoute from "./AdminRoute";
 import Dashboard from "../pages/admin/Dashboard";
 import AdminProducts from "../pages/admin/Products";
@@ -26,9 +26,9 @@ const AppRoutes: React.FC = () => {
       <Route
         path="/checkout"
         element={
-          <PrivateRoute>
+          // <PrivateRoute>
             <Checkout />
-          </PrivateRoute>
+          // </PrivateRoute>
         }
       />
       <Route path="/login" element={<Login />} />
