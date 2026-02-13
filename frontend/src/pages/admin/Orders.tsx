@@ -65,7 +65,7 @@ const AdminOrders: React.FC = () => {
       };
       if (statusFilter !== "all") params.status = statusFilter;
       
-      const { data } = await axios.get("/orders", { params });
+      const { data } = await axios.get("http://localhost:5000/api/orders", { params });
       setOrders(data.orders);
       setTotalPages(data.pages || 1);
     } catch (error) {
@@ -75,17 +75,51 @@ const AdminOrders: React.FC = () => {
     }
   };
 
-  const updateOrderStatus = async (id: string, status: string, trackingNumber?: string) => {
-    try {
-      const { data } = await axios.put(`/orders/${id}/status`, { status, trackingNumber });
-      setOrders(orders.map(o => o._id === id ? data : o));
-      if (selectedOrder?._id === id) {
-        setSelectedOrder(data);
-      }
-    } catch (error: any) {
-      alert(error.response?.data?.message || "Failed to update order");
+  const updateOrderStatus = async (
+  id: string,
+  status: string,
+  trackingNumber?: string
+) => {
+  try {
+    const { data } = await axios.put(
+      `http://localhost:5000/api/orders/${id}/status`,
+      { status, trackingNumber }
+    );
+
+    setOrders((prev) =>
+      prev.map((o) => (o._id === id ? data : o))
+    );
+
+    if (selectedOrder?._id === id) {
+      setSelectedOrder(data);
     }
-  };
+
+  } catch (error: any) {
+    alert(error.response?.data?.message || "Failed to update order");
+  }
+};
+
+const markAsPaid = async (id: string) => {
+  try {
+    const { data } = await axios.put(`http://localhost:5000/api/orders/${id}/pay`, {
+      id: "manual_payment",
+      status: "COMPLETED",
+      update_time: new Date().toISOString(),
+      email_address: selectedOrder?.user?.email,
+    });
+
+    setOrders((prev) =>
+      prev.map((o) => (o._id === id ? data : o))
+    );
+
+    if (selectedOrder?._id === id) {
+      setSelectedOrder(data);
+    }
+
+  } catch (error: any) {
+    alert(error.response?.data?.message || "Failed to mark as paid");
+  }
+};
 
   const getStatusColor = (status: string): string => {
     switch (status) {
@@ -423,9 +457,7 @@ const AdminOrders: React.FC = () => {
                   </div>
                   {!selectedOrder.isPaid && (
                     <button
-                      onClick={() => {
-                        // Mark as paid
-                      }}
+                       onClick={() => markAsPaid(selectedOrder._id)}
                       className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
                     >
                       Mark as Paid

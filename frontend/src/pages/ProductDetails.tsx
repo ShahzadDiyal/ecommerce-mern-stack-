@@ -14,6 +14,7 @@ import {
   StarIcon as StarOutlineIcon
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
+import ProductCard from "../components/products/ProductCard";
 
 const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();

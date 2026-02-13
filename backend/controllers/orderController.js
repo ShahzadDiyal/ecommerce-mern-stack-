@@ -16,25 +16,25 @@ export const createOrder = async (req, res) => {
       totalPrice
     } = req.body;
 
-    if (orderItems && orderItems.length === 0) {
+    if (!orderItems || orderItems.length === 0) {
       return res.status(400).json({ message: "No order items" });
     }
 
-    // Verify stock availability
+    // Verify stock
     for (const item of orderItems) {
       const product = await Product.findById(item.product);
       if (!product) {
-        return res.status(404).json({ message: `Product ${item.name} not found` });
+        return res.status(404).json({ message: `Product not found` });
       }
       if (product.stock < item.qty) {
-        return res.status(400).json({ 
-          message: `Insufficient stock for ${product.name}. Available: ${product.stock}` 
+        return res.status(400).json({
+          message: `Insufficient stock for ${product.name}`
         });
       }
     }
 
     const order = new Order({
-      user: req.user._id,
+      user: req.user ? req.user._id : null, 
       orderItems,
       shippingAddress,
       paymentMethod,
@@ -45,11 +45,14 @@ export const createOrder = async (req, res) => {
     });
 
     const createdOrder = await order.save();
+
     res.status(201).json(createdOrder);
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
+
 
 // @desc    Get order by ID
 // @route   GET /api/orders/:id
@@ -175,5 +178,38 @@ export const getOrders = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+export const getDashboardStats = async (req, res) => {
+  try {
+    // Get total orders
+    const totalOrders = await Order.countDocuments();
+
+    // Get total revenue (only paid orders)
+    const revenueResult = await Order.aggregate([
+      { $match: { isPaid: true } },
+      { $group: { _id: null, totalRevenue: { $sum: "$totalPrice" } } }
+    ]);
+    const totalRevenue = revenueResult[0]?.totalRevenue || 0;
+
+    // Get total products
+    const totalProducts = await Product.countDocuments();
+
+    // Get total customers (optional - uncomment if you have User model)
+    // const totalCustomers = await User.countDocuments();
+
+    res.status(200).json({
+      totalRevenue,
+      totalOrders,
+      totalProducts,
+      totalCustomers: 0, // replace with totalCustomers if you have it
+    });
+  } catch (error) {
+    console.error("Error in getDashboardStats:", error.stack); // ← important log
+    res.status(500).json({
+      message: "Server error while fetching dashboard stats",
+      error: error.message
+    });
   }
 };

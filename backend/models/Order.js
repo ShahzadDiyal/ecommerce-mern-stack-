@@ -4,7 +4,7 @@ const orderSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: false
   },
   orderItems: [{
     name: { type: String, required: true },
@@ -27,7 +27,7 @@ const orderSchema = new mongoose.Schema({
   paymentMethod: {
     type: String,
     required: true,
-    enum: ['credit_card', 'paypal', 'stripe']
+    enum: ['cash_on_delivery', 'paypal', 'COD']
   },
   paymentResult: {
     id: { type: String },
@@ -89,7 +89,7 @@ const orderSchema = new mongoose.Schema({
 });
 
 // Update product stock when order is placed
-orderSchema.pre('save', async function(next) {
+orderSchema.pre('save', async function() {
   if (this.isNew) {
     const Product = mongoose.model('Product');
     for (const item of this.orderItems) {
@@ -98,7 +98,7 @@ orderSchema.pre('save', async function(next) {
       });
     }
   }
-  next();
+  // next();
 });
 
 export default mongoose.model('Order', orderSchema);

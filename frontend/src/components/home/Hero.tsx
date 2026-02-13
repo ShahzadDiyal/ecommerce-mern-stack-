@@ -34,12 +34,7 @@ const Hero: React.FC = () => {
               <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </Link>
             
-            <Link
-              to="/categories"
-              className="inline-flex items-center justify-center px-8 py-4 bg-white text-gray-900 rounded-full font-medium border-2 border-gray-200 hover:border-gray-900 transition-all duration-300 transform hover:scale-105"
-            >
-              View Categories
-            </Link>
+           
           </div>
 
           {/* Stats */}

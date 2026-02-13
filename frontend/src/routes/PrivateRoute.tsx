@@ -1,19 +1,18 @@
-// import React, { useContext } from "react";
-// import { Navigate } from "react-router-dom";
-// import { AuthContext } from "../context/AuthContext";
+// components/PrivateRoute.tsx   (example)
+import { useContext, type JSX } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
 
-// interface Props {
-//   children: React.ReactElement;
-// }
+const PrivateRoute = ({ children }: { children: JSX.Element }) => {
+  const auth = useContext(AuthContext);
+  const location = useLocation();
 
-// const PrivateRoute: React.FC<Props> = ({ children }) => {
-//   const auth = useContext(AuthContext);
+  if (!auth?.user) {
+    // Redirect to login + save the page user wanted to visit
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
-//   if (!auth?.user) {
-//     return <Navigate to="/login" replace />;
-//   }
+  return children;
+};
 
-//   return children;
-// };
-
-// export default PrivateRoute;
+export default PrivateRoute;
