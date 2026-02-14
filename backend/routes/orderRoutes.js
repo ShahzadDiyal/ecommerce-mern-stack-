@@ -13,7 +13,7 @@ import { protect, admin } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 router.route("/")
-  .post( createOrder)
+  .post( protect, createOrder)
   .get(protect, admin, getOrders);
 
 router.get("/myorders", protect, getMyOrders);

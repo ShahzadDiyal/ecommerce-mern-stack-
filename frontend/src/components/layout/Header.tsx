@@ -165,7 +165,7 @@ const Header: React.FC = () => {
                       <Link to="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                         My Profile
                       </Link>
-                      <Link to="/orders" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                      <Link to="/my_orders" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                         My Orders
                       </Link>
                     </>

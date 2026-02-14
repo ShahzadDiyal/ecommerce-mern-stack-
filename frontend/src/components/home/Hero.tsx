@@ -1,59 +1,255 @@
 // components/home/Hero.tsx
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, SparklesIcon } from '@heroicons/react/24/outline';
 
 const Hero: React.FC = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [counters, setCounters] = useState({
+    customers: 0,
+    products: 0,
+    support: 0,
+    shipping: 0
+  });
+  
+  const counterRef = useRef<HTMLDivElement>(null);
+  const animationStarted = useRef(false);
+
+  const slides = [
+    {
+      id: 1,
+      title: "Discover Your Perfect",
+      highlight: "Shopping Experience",
+      description: "Shop the latest trends in fashion, electronics, and home decor. Quality products at competitive prices, delivered to your doorstep.",
+      image: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1920&h=1080&fit=crop",
+    },
+    {
+      id: 2,
+      title: "Summer Collection",
+      highlight: "Up to 50% Off",
+      description: "Get ready for summer with our exclusive collection. Fresh styles, cool designs, and unbeatable prices.",
+      image: "https://images.unsplash.com/photo-1544098020-dc50be1b298f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fHN1bW1lciUyMGZhc2hpb258ZW58MHwwfDB8fHww",
+    },
+    {
+      id: 3,
+      title: "Tech Essentials",
+      highlight: "Latest Gadgets",
+      description: "Discover cutting-edge technology with our curated selection of electronics. Innovation meets style.",
+      image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1920&h=1080&fit=crop",
+    },
+    {
+      id: 4,
+      title: "Home & Living",
+      highlight: "Cozy Collection",
+      description: "Transform your space with our beautiful home decor. From modern minimalism to classic elegance.",
+      image: "https://images.unsplash.com/photo-1484101403633-562f891dc89a?w=1920&h=1080&fit=crop",
+    }
+  ];
+
+  // Auto-play slides
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  // Animated counters
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !animationStarted.current) {
+          animationStarted.current = true;
+          
+          const targetValues = {
+            customers: 50233,
+            products: 12847,
+            support: 247,
+            shipping: 100
+          };
+          
+          const duration = 2000; // 2 seconds
+          const steps = 60;
+          const interval = duration / steps;
+          
+          let step = 0;
+          const timer = setInterval(() => {
+            step++;
+            const progress = step / steps;
+            
+            setCounters({
+              customers: Math.floor(progress * targetValues.customers),
+              products: Math.floor(progress * targetValues.products),
+              support: Math.floor(progress * targetValues.support),
+              shipping: Math.floor(progress * targetValues.shipping)
+            });
+            
+            if (step >= steps) {
+              clearInterval(timer);
+              setCounters(targetValues);
+            }
+          }, interval);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (counterRef.current) {
+      observer.observe(counterRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
   return (
-    <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
-      {/* Background Pattern - Fixed SVG syntax */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2260%22%20height%3D%2260%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2060%200%20L%200%200%200%2060%22%20fill%3D%22none%22%20stroke%3D%22rgba(0%2C0%2C0%2C0.03)%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22url(%23grid)%22%2F%3E%3C%2Fsvg%3E')] opacity-40"></div>
+    <div className="relative h-[700px] lg:h-[800px] overflow-hidden">
+      {/* Background Images */}
+      {slides.map((slide, index) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+            index === currentSlide ? 'opacity-90' : 'opacity-0'
+          }`}
+        >
+          {/* Image with Blue-Black Gradient Overlay */}
+          <div className="absolute inset-0">
+            <img
+              src={slide.image}
+              alt={slide.title}
+              className="w-full h-full object-cover"
+            />
+            {/* Gradient from blue to black with better transparency */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/95 to-blue-900/40"></div>
+          </div>
+        </div>
+      ))}
+
+      {/* Content - Perfectly Centered */}
+      <div className="absolute inset-0 flex items-center justify-center z-10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          {slides.map((slide, index) => (
+            <div
+              key={slide.id}
+              className={`transition-all duration-1000 ${
+                index === currentSlide 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-10 absolute inset-0 pointer-events-none'
+              }`}
+            >
+              {/* Floating Badge */}
+              <div className="flex justify-center mb-6">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600/30 backdrop-blur-sm rounded-full border border-blue-500/30">
+                  <SparklesIcon className="w-4 h-4 text-white" />
+                  <span className="text-sm font-bold text-white">Welcome to Basit Shop</span>
+                </div>
+              </div>
+
+              {/* Main Heading */}
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
+                {slide.title}
+                <span className="block mt-2 bg-gradient-to-r from-blue-600 via-blue-300 to-blue-800 bg-clip-text text-transparent">
+                  {slide.highlight}
+                </span>
+              </h1>
+              
+              {/* Description */}
+              <p className="text-lg sm:text-xl text-gray-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+                {slide.description}
+              </p>
+
+              {/* Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link
+                  to="/products"
+                  className="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-full font-semibold overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/30 hover:scale-105"
+                >
+                  <span className="relative z-10 flex items-center">
+                    Shop Now
+                    <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-700 to-blue-900 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </Link>
+                
+                {/* <Link
+                  to="/categories"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-sm border-2 border-white/30 text-white rounded-full font-semibold hover:bg-white/20 transition-all duration-300 hover:scale-105 hover:border-white/50"
+                >
+                  Browse Categories
+                </Link> */}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
-        <div className="text-center max-w-4xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            Discover Your Perfect
-            <span className="block bg-gradient-to-r from-black to-gray-700 bg-clip-text text-transparent">
-              Shopping Experience
-            </span>
-          </h1>
-          
-          <p className="text-lg sm:text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
-            Shop the latest trends in fashion, electronics, and home decor. 
-            Quality products at competitive prices, delivered to your doorstep.
-          </p>
+      {/* Navigation Arrows */}
+      <button
+        onClick={prevSlide}
+        className="absolute left-6 top-1/2 -translate-y-1/2 p-3 bg-black/30 backdrop-blur-sm text-white rounded-full hover:bg-blue-600/50 transition-all duration-300 hover:scale-110 z-20 group"
+        aria-label="Previous slide"
+      >
+        <ChevronLeftIcon className="w-6 h-6 group-hover:scale-110 transition-transform" />
+      </button>
+      
+      <button
+        onClick={nextSlide}
+        className="absolute right-6 top-1/2 -translate-y-1/2 p-3 bg-black/30 backdrop-blur-sm text-white rounded-full hover:bg-blue-600/50 transition-all duration-300 hover:scale-110 z-20 group"
+        aria-label="Next slide"
+      >
+        <ChevronRightIcon className="w-6 h-6 group-hover:scale-110 transition-transform" />
+      </button>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              to="/products"
-              className="inline-flex items-center justify-center px-8 py-4 bg-black text-white rounded-full font-medium hover:bg-gray-800 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl group"
-            >
-              Shop Now
-              <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            
-           
-          </div>
+      {/* Slide Indicators */}
+      {/* <div className="absolute bottom-48 left-1/2 -translate-x-1/2 flex gap-3 z-20">
+        {slides.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentSlide(index)}
+            className={`transition-all duration-300 ${
+              index === currentSlide 
+                ? 'w-12 h-3 bg-blue-500 shadow-lg shadow-blue-500/50' 
+                : 'w-3 h-3 bg-white/40 hover:bg-white/60'
+            } rounded-full`}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
+      </div> */}
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-16 pt-16 border-t border-gray-200">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900">50K+</div>
-              <div className="text-sm text-gray-600 mt-1">Happy Customers</div>
+      {/* Stats Section with Animated Counters */}
+      <div ref={counterRef} className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/95 to-transparent pt-16 pb-8 z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="text-center transform transition-all duration-500 hover:scale-110">
+              <div className="text-4xl md:text-5xl font-bold text-transparent bg-gradient-to-r from-blue-400 to-blue-300 bg-clip-text">
+                {counters.customers.toLocaleString()}+
+              </div>
+              <div className="text-sm text-gray-400 mt-2 font-medium tracking-wide">HAPPY CUSTOMERS</div>
             </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900">10K+</div>
-              <div className="text-sm text-gray-600 mt-1">Products</div>
+            <div className="text-center transform transition-all duration-500 hover:scale-110">
+              <div className="text-4xl md:text-5xl font-bold text-transparent bg-gradient-to-r from-blue-400 to-blue-300 bg-clip-text">
+                {counters.products.toLocaleString()}+
+              </div>
+              <div className="text-sm text-gray-400 mt-2 font-medium tracking-wide">PRODUCTS</div>
             </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900">24/7</div>
-              <div className="text-sm text-gray-600 mt-1">Support</div>
+            <div className="text-center transform transition-all duration-500 hover:scale-110">
+              <div className="text-4xl md:text-5xl font-bold text-transparent bg-gradient-to-r from-blue-400 to-blue-300 bg-clip-text">
+               24/7
+              </div>
+              <div className="text-sm text-gray-400 mt-2 font-medium tracking-wide">SUPPORT</div>
             </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900">Free</div>
-              <div className="text-sm text-gray-600 mt-1">Shipping</div>
+            <div className="text-center transform transition-all duration-500 hover:scale-110">
+              <div className="text-4xl md:text-5xl font-bold text-transparent bg-gradient-to-r from-blue-400 to-blue-300 bg-clip-text">
+                {counters.shipping}%
+              </div>
+              <div className="text-sm text-gray-400 mt-2 font-medium tracking-wide">FREE SHIPPING</div>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import Product from "../models/Product.js";
 // @desc    Create new order
 // @route   POST /api/orders
 // @access  Private
+// controllers/orderController.js
 export const createOrder = async (req, res) => {
   try {
     const {
@@ -33,23 +34,37 @@ export const createOrder = async (req, res) => {
       }
     }
 
+    // Create order with user from req.user (set by protect middleware)
     const order = new Order({
-      user: req.user ? req.user._id : null, 
+      user: req.user._id,
       orderItems,
       shippingAddress,
       paymentMethod,
       subtotal,
       taxPrice,
       shippingPrice,
-      totalPrice
+      totalPrice,
+      status: 'pending',
+      isPaid: false,
+      isDelivered: false
     });
 
     const createdOrder = await order.save();
+    console.log("Order created successfully:", createdOrder);
 
-    res.status(201).json(createdOrder);
+    // Update stock
+    for (const item of orderItems) {
+      await Product.findByIdAndUpdate(item.product, {
+        $inc: { stock: -item.qty }
+      });
+    }
+
+    // Return the created order with status 201
+    return res.status(201).json(createdOrder);
 
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Order creation error:", error);
+    return res.status(500).json({ message: error.message });
   }
 };
 
